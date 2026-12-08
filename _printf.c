@@ -31,6 +31,25 @@ int print_string (char *str)
 	return (len);
 }
 
+int print_digit(long num, int base)
+{
+	int count;
+	char *symbols;
+	
+	symbols = "0123456789abcdef";
+	if (num < 0)
+		{
+			write(1, "-", 1);
+			return(print_digit(-num, base) + 1);
+		}
+	else if (num < base)
+		return(print_char(symbols[num]));
+	else
+	{
+		count = print_digit(num / base, base);
+		return(count + print_digit(num % base, base));
+	}
+}
 
 
 int print_format(char specifier, va_list args)
@@ -46,11 +65,10 @@ int print_format(char specifier, va_list args)
 	{
 		i += print_string(va_arg(args, char *));
 	}
-	/* else if (specifier == 'd')
+	else if (specifier == 'd' || specifier == 'i')
 	{
-		i += print_digit(va_arg(args, int));
+		i += print_digit((long)(va_arg(args, int)), 10);
 	}
-	*/
 	else
 	{
 		i += write(1, &specifier, 1);
