@@ -18,7 +18,10 @@ int print_char(char c)
 int print_string (char *str)
 {
 	int len;
-
+	if (str == NULL)
+	{
+		str = "(null)";
+	}
 	len = 0;
 	while (str[len] != '\0')
 	{
