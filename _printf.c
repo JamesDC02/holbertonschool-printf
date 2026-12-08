@@ -64,6 +64,10 @@ int _printf(const char *format, ...)
 	int i;
 	int count;
 
+	if (format == NULL)
+	{
+		return (-1);
+	}
 	va_start(args, format);
 
 	i = 0;
