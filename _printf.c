@@ -53,7 +53,6 @@ int print_format(char specifier, va_list args)
 	*/
 	else
 	{
-		i += write(1, "%", 1);
 		i += write(1, &specifier, 1);
 	}
 	return (i);
