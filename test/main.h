@@ -1,6 +1,11 @@
 #ifndef MAIN_H
 #define MAIN_H
 
-int _printf(const char *format, ...)
+#include <stdarg.h>
+
+int _printf(const char *format, ...);
+int print_char(char c);
+int print_string (char *str);
+int print_format(char specifier, va_list args);
 
 #endif /* MAIN_H */
