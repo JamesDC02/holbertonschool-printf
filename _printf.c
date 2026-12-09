@@ -5,19 +5,24 @@
 #include <stdarg.h>
 
 /**
-* _printf - produces output according to a format
-* @format: a character string
-* Return: number of characters printed
-*/
-
+ * print_char - prints a character
+ * @c: a character
+ * Return: the number of bytes written, or -1 on error
+ */
 int print_char(char c)
 {
 	return (write(1, &c, 1));
 }
 
-int print_string (char *str)
+/**
+ * print_string - prints a string
+ * @str: a character string
+ * Return: the number of characters printed
+ */
+int print_string(char *str)
 {
 	int len;
+
 	if (str == NULL)
 	{
 		str = "(null)";
@@ -30,28 +35,35 @@ int print_string (char *str)
 	}
 	return (len);
 }
-
+/**
+ * print_digit - prints a number in a given base
+ * @num: a number
+ * @base: the base of the input number
+ * Return: the number of characters printed
+ */
 int print_digit(long num, int base)
 {
 	int count;
 	char *symbols;
-	
+
 	symbols = "0123456789abcdef";
 	if (num < 0)
-		{
-			write(1, "-", 1);
-			return(print_digit(-num, base) + 1);
-		}
-	else if (num < base)
-		return(print_char(symbols[num]));
-	else
 	{
-		count = print_digit(num / base, base);
-		return(count + print_digit(num % base, base));
+		write(1, "-", 1);
+		return (print_digit(-num, base) + 1);
 	}
+	if (num < base)
+		return (print_char(symbols[num]));
+	count = print_digit(num / base, base);
+	return (count + print_digit(num % base, base));
 }
 
-
+/**
+ * print_format - checks the conversion specifier
+ * @specifier: a conversion character
+ * @args: variadic argument list
+ * Return: number of characters printed
+ */
 int print_format(char specifier, va_list args)
 {
 	int i;
@@ -76,21 +88,22 @@ int print_format(char specifier, va_list args)
 	return (i);
 }
 
+/**
+ * _printf - produces output according to a format
+ * @format: a character string
+ * Return: number of characters printed
+ */
 int _printf(const char *format, ...)
 {
 	va_list args;
-	int i;
-	int count;
+	int i = 0;
+	int count = 0;
 
 	if (format == NULL)
-	{
 		return (-1);
-	}
 	va_start(args, format);
 
-	i = 0;
-	count = 0;
-	while (format != NULL && format[i] != '\0')
+	while (format[i] != '\0')
 	{
 		if (format[i] == '%')
 		{
@@ -99,8 +112,20 @@ int _printf(const char *format, ...)
 				va_end(args);
 				return (-1);
 			}
-			count += print_format(format[i + 1], args);
-			i += 2;
+			if (format[i + 1] == 'c' ||
+			    format[i + 1] == 's' ||
+			    format[i + 1] == 'd' ||
+			    format[i + 1] == 'i' ||
+			    format[i + 1] == '%')
+			{
+				count += print_format(format[i + 1], args);
+				i += 2;
+			}
+			else
+			{
+				count += write(1, &format[i], 1);
+				i++;
+			}
 		}
 		else
 		{
