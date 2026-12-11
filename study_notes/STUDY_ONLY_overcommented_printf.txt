@@ -1,0 +1,99 @@
+/* STUDY ONLY — hypothetical organisation with helpers in helpers.c.
+ * Original executable code retained. Not a submission file.
+ */
+#include "main.h" /* Header file for the program's five functions */
+#include <unistd.h> /* Provides write() for output */
+#include <stdlib.h> /* Provides NULL for pointer checks */
+#include <stdarg.h> /* Provides tools for handling variadic arguments */
+
+/* Original lines 6–58: print_char, print_string and print_digit.
+ * See STUDY_ONLY_hypothetical_helpers.txt for these functions.
+ */
+
+/**
+ * _printf - produces output according to a format
+ * @format: a character string
+ * Return: number of characters printed, or -1 on error
+ * (NULL format pointer or trailing unpaired %)
+ */
+int _printf(const char *format, ...)
+{
+	va_list args; /* For accessing the function's variadic arguments */
+	int i = 0; /* Tracks position in the format string, independently of args */
+	int count = 0;
+
+	if (format == NULL)
+		return (-1); /* Exit with an error if no format string is provided */
+	va_start(args, format); /* Initialise args to access the arguments after format */
+
+	/* Traverse the format string, distinguishing between:
+	 * - Ordinary characters: print directly.
+	 * - Supported conversions requiring an argument: retrieve and print
+	 *   the corresponding variadic argument according to its type.
+	 * - %%: print a percent sign without retrieving an argument.
+	 * - Unrecognised specifiers: print as ordinary characters.
+	 */
+	while (format[i] != '\0') /* Traverse the format string until its null terminator */
+	{
+		if (format[i] == '%') /* Check for the start of a conversion specification */
+		{
+			if (format[i + 1] == '\0') /* Check for a trailing unpaired % */
+			{
+				va_end(args); /* End access to the variadic arguments */
+				return (-1);
+			}
+			/* Check for supported specifiers (Tasks 0 and 1) */
+			if (format[i + 1] == 'c' ||
+			    format[i + 1] == 's' ||
+			    format[i + 1] == 'd' ||
+			    format[i + 1] == 'i' ||
+			    format[i + 1] == '%')
+			{
+				/* Possible refactoring: consolidate the specifier checks
+				 * in _printf and print_format.
+				 * print_format prints the converted output and returns
+				 * the number of characters printed, which we add to count.
+				 * Potential improvement: check whether print_format()
+				 * returns -1 before updating count.
+				 * Test error handling by closing stdout before calling
+				 * _printf("%c%c", 'A', 'B') in a separate test program.
+				 * Display the result via stderr. Current code may return
+				 * -2 rather than -1. This test has not been run.
+				 */
+				count += print_format(format[i + 1], args);
+				i += 2; /* Advance past the % and the conversion character */
+			}
+			/* Unrecognised specifier (e.g. %r):
+			 * Print the % literally and advance one position.
+			 * The next iteration prints the r as an ordinary character.
+			 * No variadic argument is consumed.
+			 */
+			else
+			{
+				/* write(file descriptor, buffer address, byte count)
+				 * 0 = standard input (stdin)
+				 * 1 = standard output (stdout)
+				 * 2 = standard error (stderr)
+				 * Here, write one byte from &format[i] to stdout.
+				 * Add the return value to count.
+				 * write() returns bytes written, or -1 on error.
+				 * Potential improvement: check whether write() returns -1
+				 * before adding its return value to count.
+				 * On failure, call va_end(args) and return (-1).
+				 */
+				count += write(1, &format[i], 1);
+				i++; /* Advance past % only */
+			}
+		}
+		/* Print ordinary characters directly, without consuming
+		 * a variadic argument.
+		 */
+		else
+		{
+			count += write(1, &format[i], 1);
+			i++;
+		}
+	}
+	va_end(args); /* End access to the variadic arguments */
+	return (count); /* Return the total number of characters printed */
+}

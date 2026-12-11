@@ -1,0 +1,168 @@
+.\" Structural model: Linux printf(3) - rendered manual page
+.\" https://man7.org/linux/man-pages/man3/printf.3.html
+.\"
+.\" Linux printf.3 - original roff source
+.\" https://kernel.googlesource.com/pub/scm/docs/man-pages/man-pages/+/52b7bab3a44fb5d2d464fa8acd6beee3b62269aa/man/man3/printf.3
+.\"
+.\" Formatting reference: groff_man(7)
+.\" https://man7.org/linux/man-pages/man7/groff_man.7.html
+.\"
+.\" Tutorial and style guide: groff_man_style(7)
+.\" https://man7.org/linux/man-pages/man7/groff_man_style.7.html
+.\"
+.\" WORKING PRE-DRAFT for James and Shani.
+.\" Review TODOs and proposed wording together before producing
+.\" man_3_printf. Remove editorial comments before submission.
+.TH _PRINTF 3
+.SH NAME
+_printf \- formatted output conversion
+.\"
+.\" LIBRARY section omitted because _printf is a custom
+.\" implementation, not part of the standard C library.
+.\"
+.\" SYNOPSIS for a C function (manual section 3)
+.\" includes the required header files and function prototypes.
+.\" It documents the public interface of the function.
+.\" Implementation files and internal helper functions
+.\" are therefore omitted.
+.SH SYNOPSIS
+.nf
+.B "#include \[dq]main.h\[dq]"
+.PP
+.BI "int _printf(const char *" format ", ...);"
+.fi
+.SH DESCRIPTION
+_printf() is a custom function modelled on the printf()
+family of functions in the standard C library, declared
+in <stdio.h>.
+It produces formatted output on standard output (stdout)
+and returns the number of characters printed.
+.PP
+The function writes output under the control of a format
+string that specifies how subsequent arguments are
+converted for output.
+.\"
+.\" Linux printf(3) uses the term "directives" to encompass
+.\" ordinary characters and conversion specifications.
+.\" I simplified the terminology for our implementation.
+.SS "Format of the format string"
+The format string is a character string consisting of
+literal characters and conversion specifications.
+Literal characters are copied unchanged to standard output.
+.PP
+Each conversion specification retrieves zero or one
+subsequent argument.
+Each conversion specification is introduced by the
+character %, followed immediately by a conversion character.
+.\"
+.\" Flag characters omitted.
+.\" Field width omitted.
+.\" Precision omitted.
+.\" Length modifiers omitted.
+.\" These features are not supported in our implementation.
+.\" These features are covered in Holberton advanced tasks
+.\" 8-13 and are outside our current implementation.
+.\" See LIMITATIONS below.
+.SS "Conversion specifiers"
+.\" PROPOSED wording for joint review.
+.TP
+.B c
+Print a single character from an int argument.
+.TP
+.B s
+Print a null-terminated string from a char * argument.
+If the argument is a null pointer, print (null).
+.TP
+.B d, i
+Print an int argument as a signed decimal integer.
+.TP
+.B %
+Print a literal percent sign. The complete specification
+is %%. No variadic argument is retrieved.
+.PP
+An unrecognised conversion character and its preceding
+percent sign are printed literally.
+.\"
+.\" TODO: Confirm argument types, NULL string handling,
+.\" %% and unrecognised conversion specifiers together.
+.SH "RETURN VALUE"
+.\" PROPOSED wording for joint review.
+On successful completion, _printf() returns the number
+of characters printed, excluding the null byte that
+terminates a string.
+It returns \-1 if the format argument is NULL or if
+an unpaired percent sign occurs at the end of the format string.
+.SH ERRORS
+.\" TODO: Confirm explicit error conditions and whether
+.\" to describe write() errors here or under BUGS.
+A NULL format argument or a trailing unpaired percent
+sign causes the function to return \-1.
+.\"
+.\" ATTRIBUTES section omitted.
+.\" Technical properties such as thread safety have not
+.\" been assessed as part of this project.
+.\"
+.\" STANDARDS section omitted.
+.\" Our function implements a subset of standard printf().
+.\" The implementation uses the POSIX write() system call
+.\" and the standard C variadic macros from stdarg.h.
+.\" Full standards conformance is not claimed.
+.SH HISTORY
+This function was developed as a collaborative project
+for Holberton School Australia, Cohort 31,
+Sprint 1, December 2026.
+.SH LIMITATIONS
+The function supports only the conversion specifiers
+c, s, d, i and %.
+.PP
+Other conversion specifiers, positional arguments,
+flag characters, field width, precision and length
+modifiers are not supported.
+.PP
+The Holberton custom conversion specifiers b, S, r and R
+are not implemented.
+The implementation does not use a local output buffer
+to minimise calls to write().
+.\"
+.\" PROPOSED additions based on actual advanced tasks.
+.\" Task 3: b (binary).
+.\" Task 4: u, o, x, X (unsigned integer conversions).
+.\" Task 5: local 1024-character output buffer.
+.\" Task 6: S (non-printable characters in hexadecimal).
+.\" Task 7: p (pointer address).
+.\" Task 8: +, space and # flags.
+.\" Task 9: l and h length modifiers.
+.\" Task 10: field width.
+.\" Task 11: precision.
+.\" Tasks 12-13: 0 and - flags.
+.\" Tasks 14-15: r (reverse) and R (ROT13).
+.\" Task 16: all advanced features working together.
+.\" TODO: Agree how much of this to include in the final manual.
+.SH BUGS
+Errors returned by write() are not consistently handled.
+.\" TODO: Discuss whether to document or fix this issue.
+.SH EXAMPLES
+.\" PROPOSED examples adapted from Holberton's sample main.c.
+.\" TODO: Select and test examples together.
+.nf
+_printf("Character:[%c]\\en", 'H');
+_printf("String:[%s]\\en", "I am a string !");
+_printf("Negative:[%d]\\en", -762534);
+_printf("Percent:[%%]\\en");
+.fi
+.SH "SEE ALSO"
+.BR printf (3),
+.BR write (2),
+.BR stdarg (3)
+.SH ACKNOWLEDGEMENTS
+The structure and terminology of this manual page
+have been adapted from the Linux printf(3) manual page.
+.UR https://man7.org/linux/man-pages/man3/printf.3.html
+.UE
+.\" TODO: Confirm attribution and licensing requirements for
+.\" adapted material. The linked Linux roff source identifies
+.\" its licence as GPL-2.0-or-later and credits Andries Brouwer.
+.\" Review and retain applicable copyright/licence notices
+.\" if incorporating material from that source.
+.SH AUTHORS
+James De Carli and Shani Tzoref.
