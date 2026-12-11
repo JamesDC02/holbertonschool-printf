@@ -1,0 +1,99 @@
+.TH _PRINTF 3
+.SH NAME
+_printf \- formatted output conversion
+.SH SYNOPSIS
+.nf
+.B "#include \[dq]main.h\[dq]"
+.PP
+.BI "int _printf(const char *" format ", ...);"
+.fi
+.SH DESCRIPTION
+_printf() is a custom function modelled on the printf()
+family of functions in the standard C library, declared
+in <stdio.h>.
+It produces formatted output on standard output (stdout)
+and returns the number of characters printed.
+.PP
+The function writes output under the control of a format
+string that specifies how subsequent arguments are
+converted for output.
+.SS "Format of the format string"
+The format string is a character string consisting of
+literal characters and conversion specifications.
+Literal characters are copied unchanged to standard output.
+.PP
+Each conversion specification retrieves zero or one
+subsequent argument.
+Each conversion specification is introduced by the
+character '%', followed immediately by a conversion character.
+.SS "Conversion specifiers"
+.TP
+.B c
+Print a single character from an int argument.
+.TP
+.B s
+Print a null-terminated string from a char * argument.
+If the argument is a null pointer, print (null).
+.TP
+.B d, i
+Print an int argument as a signed decimal integer.
+.TP
+.B %
+Print a literal percent sign. The complete specification
+is %%. No variadic argument is retrieved.
+.PP
+An unrecognised conversion character and its preceding
+percent sign are printed literally.
+.SH "RETURN VALUES"
+On successful completion, _printf() returns the number
+of characters printed, excluding the null byte that
+terminates a string.
+It returns \-1 if the format argument is NULL or if
+an unpaired percent sign occurs at the end of the format string.
+.SH ERRORS
+A NULL format argument or a trailing unpaired percent
+sign causes the function to return \-1.
+.SH HISTORY
+This function was developed as a collaborative project
+for Holberton School Australia, Cohort 31,
+Sprint 1, December 2026.
+.SH LIMITATIONS
+The function supports only the conversion specifiers
+c, s, d, i and %.
+.PP
+Other conversion specifiers, positional arguments,
+flag characters, field width, precision and length
+modifiers are not supported. This includes pointers, binary and hexadecimal.
+.PP
+The Holberton custom conversion specifiers b, S, r and R
+are not implemented.
+The implementation does not use a local output buffer
+to minimise calls to write().
+.SH BUGS
+Errors returned by write() are not consistently handled.
+.SH EXAMPLES
+.nf
+To print a character:
+_printf("Character:[%c]\\en", 'H');
+	Character: [H]
+To print a string:
+_printf("String:[%s]\\en", "I am a string !");
+	String: [I am a string !]
+To print a negative value:
+_printf("Negative:[%d]\\en", -762534);
+	Negative: [-762534]
+To print a percent:
+_printf("Percent:[%%]\\en");
+	Percent: [%]
+.fi
+.SH "SEE ALSO"
+.BR printf (3),
+.BR write (2),
+.BR stdarg (3)
+.SH ACKNOWLEDGEMENTS
+The structure and terminology of this manual page
+have been adapted from the Linux printf(3) manual page.
+.UR https://man7.org/linux/man-pages/man3/printf.3.html
+.UE
+.SH AUTHORS
+James De Carli and Shani Tzoref.
